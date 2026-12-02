@@ -27843,6 +27843,21 @@ function Gu(e, t, n) {
     mctx = null;
   const SCENE_ACTIONS = [`sex`, `strip`, `threesome`],
     SCENE_DUR = { sex: 7.5, strip: 6, threesome: 8.5 };
+  let stuckT = 0;
+  function stuckWatch(dt) {
+    if (!H(B) || scene || z.currentAction === `traveling` || z.currentAction === `sleeping` || (z.currentAction === `working` && we)) {
+      stuckT = 0;
+      return;
+    }
+    if (sn(z.position.x, z.position.z)) {
+      stuckT += dt;
+      if (stuckT > (z.currentAction === `idle` ? 0.7 : 4)) {
+        stuckT = 0;
+        nr(z.position.x, z.position.z);
+        if (z.currentAction !== `idle`) _e = 0;
+      }
+    } else stuckT = 0;
+  }
   function sceneBusy() {
     return !!scene || z.currentAction !== `idle` || !!Te;
   }
@@ -28307,6 +28322,7 @@ function Gu(e, t, n) {
       }
     });
     rmStep(e, t);
+    stuckWatch(e);
     sceneStep(e, t);
     actionSounds(e);
     if (lt) {
@@ -30925,7 +30941,7 @@ function Gu(e, t, n) {
           B === M
             ? (C.setWallColor((ue = ee[M])), C.setFloorType((de = te[M])), C.updateBoxes(re), On())
             : (gn(M), On()),
-          (z.position = { x: 0.4, z: 0.4 }),
+          nr(0.4, 0.4),
           syncHomeGore());
         // Restore lifetime stats (older saves only had the bodies, which were recounted above).
         e.stats &&
